@@ -1,0 +1,113 @@
+=====================================================================================================
+                                CATEGORIZED SUMMARY TABLES                                            
+=====================================================================================================
+
+### 1. Detector Acceptance & Tagger Trigger
+Category / Selection            Description                            Surviving Events  Total Eff [%]    Rel Eff [%]
+-------------------------------------------------------------------------------------------------------------------
+Total Generated Events          Initial simulation sample                       4990505        100.000        100.000
+Tagger Trigger (RP || B0)       Events tagged in RP or B0                       2903028         58.171         58.171
+Roman Pots (RP Tag)             Events with hit in RP                           2081832         41.716         71.712
+B0 Tagger (B0 Tag)              Events with hit in B0                            821196         16.455         28.288
+Station 1 RP                    Hit in 32000 < z < 32700 mm                     2209987         44.284        106.156
+Station 2 RP                    Hit in 34200 < z < 34500 mm                     2158538         43.253        103.685
+Station 1 & 2 Coincidence       Hits in both RP stations                        2081832         41.716        100.000
+
+### 2. DIS Kinematics Cuts / Scattered Electron
+DIS Cut                         Condition                              Surviving Events  Total Eff [%]    Rel Eff [%]
+-------------------------------------------------------------------------------------------------------------------
+Q2 Cut                          Q2 > 5.5 GeV^2                                  4194478         84.049         84.049
+y Cut                           0.01 < y < 0.95                                 4792269         96.028         96.028
+Ee Cut                          E_e' > 0.5 GeV                                  3930858         78.767         78.767
+eta Cut                         -2.4 < eta_e' < 2.4                             3949442         79.139         79.139
+SumEPz Cut                      15 < SumEPz < 22 GeV                            4555943         91.292         91.292
+All DIS Cuts                    Q2 && y && Ee && eta && SumEPz                  3130063         62.720         62.720
+
+### 3. Proton Tagging Cuts (Roman Pots & B0 Tagger)
+Proton Cut                  Kinematic Condition                            RP Events       B0 Events      Total Events Total Eff [%]Trigger Eff [%]
+--------------------------------------------------------------------------------------------------------------------------------------------------
+Tagged Events (Base)        passRP || passB0                                 2081832          821196           2903028        58.171       100.000
+xL Cut                      0.75 < xL < 1.0                                  1553145          381690           1934835        38.770        66.649
+theta Cut                   0 < theta < 5 / 5.5 < theta < 20 mrad            1634937          505319           2140256        42.887        73.725
+t Cut                       0.04 < t_RP < 0.22 / 0.35 < t_B0 < 1.0           1396968          416766           1813734        36.344        62.477
+All Proton Cuts             xL && theta && t                                 1322139          305534           1627673        32.615        56.068
+
+### 4. Full DDIS Selection (DIS + Proton Tagging)
+Final Selection                 Requirements                                  Surviving Events  Total Eff [%]Trigger Eff [%]
+----------------------------------------------------------------------------------------------------------------------------
+DIS + RP Selection              All DIS cuts + xL && theta && t && st1 && st2              824992         16.531         28.418
+DIS + B0 Selection              All DIS cuts + xL && theta                              198880          3.985          6.851
+Full DDIS Selection             All DIS cuts + (RP (st1 && st2) || B0)                 1023244         20.504         35.247
+================================================================================================----------------------------
+
+=====================================================================================================
+                                64 COMBINATIONS MATRIX                                               
+=====================================================================================================
+Cut combination                          Surviving Events      Efficiency [%]
+-----------------------------------------------------------------------------------------------------
+Total_Events (Generated)                          4990505             100.000
+trigger_RP_B0 (Taggers)                           2903028              58.171
+Q2_cut                                            2437045              48.834
+y_cut                                             2782603              55.758
+Q2_y_cut                                          2372887              47.548
+Ee_cut                                            2279204              45.671
+Q2_Ee_cut                                         1950912              39.092
+y_Ee_cut                                          2235091              44.787
+Q2_y_Ee_cut                                       1917765              38.428
+eta_cut                                           2288946              45.866
+Q2_eta_cut                                        1959543              39.265
+y_eta_cut                                         2243983              44.965
+Q2_y_eta_cut                                      1925810              38.589
+Ee_eta_cut                                        2267504              45.436
+Q2_Ee_eta_cut                                     1941361              38.901
+y_Ee_eta_cut                                      2224710              44.579
+Q2_y_Ee_eta_cut                                   1908995              38.253
+xL_cut                                            1621071              32.483
+Q2_xL_cut                                         1365895              27.370
+y_xL_cut                                          1557060              31.200
+Q2_y_xL_cut                                       1331133              26.673
+Ee_xL_cut                                         1281484              25.678
+Q2_Ee_xL_cut                                      1098588              22.014
+y_Ee_xL_cut                                       1256417              25.176
+Q2_y_Ee_xL_cut                                    1079658              21.634
+eta_xL_cut                                        1287300              25.795
+Q2_eta_xL_cut                                     1103625              22.114
+y_eta_xL_cut                                      1261799              25.284
+Q2_y_eta_xL_cut                                   1084429              21.730
+Ee_eta_xL_cut                                     1274972              25.548
+Q2_Ee_eta_xL_cut                                  1093211              21.906
+y_Ee_eta_xL_cut                                   1250620              25.060
+Q2_y_Ee_eta_xL_cut                                1074719              21.535
+theta_cut                                         2110191              42.284
+Q2_theta_cut                                      1770415              35.476
+y_theta_cut                                       2021443              40.506
+Q2_y_theta_cut                                    1722803              34.522
+Ee_theta_cut                                      1656264              33.188
+Q2_Ee_theta_cut                                   1416872              28.391
+y_Ee_theta_cut                                    1623256              32.527
+Q2_y_Ee_theta_cut                                 1392026              27.893
+eta_theta_cut                                     1663193              33.327
+Q2_eta_theta_cut                                  1422949              28.513
+y_eta_theta_cut                                   1629566              32.653
+Q2_y_eta_theta_cut                                1397677              28.007
+Ee_eta_theta_cut                                  1647554              33.014
+Q2_Ee_eta_theta_cut                               1409736              28.248
+y_Ee_eta_theta_cut                                1615529              32.372
+Q2_y_Ee_eta_theta_cut                             1385478              27.762
+xL_theta_cut                                      1621071              32.483
+Q2_xL_theta_cut                                   1365895              27.370
+y_xL_theta_cut                                    1557060              31.200
+Q2_y_xL_theta_cut                                 1331133              26.673
+Ee_xL_theta_cut                                   1281484              25.678
+Q2_Ee_xL_theta_cut                                1098588              22.014
+y_Ee_xL_theta_cut                                 1256417              25.176
+Q2_y_Ee_xL_theta_cut                              1079658              21.634
+eta_xL_theta_cut                                  1287300              25.795
+Q2_eta_xL_theta_cut                               1103625              22.114
+y_eta_xL_theta_cut                                1261799              25.284
+Q2_y_eta_xL_theta_cut                             1084429              21.730
+Ee_eta_xL_theta_cut                               1274972              25.548
+Q2_Ee_eta_xL_theta_cut                            1093211              21.906
+y_Ee_eta_xL_theta_cut                             1250620              25.060
+Q2_y_Ee_eta_xL_theta_cut                          1074719              21.535
+=====================================================================================================
