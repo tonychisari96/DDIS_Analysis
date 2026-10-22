@@ -1,0 +1,2746 @@
+# ==============================================================================
+# bin_10x100.yaml - DDIS Kinematics, Cuts & Multi-Dimensional Binning
+#
+# Collision Configuration:
+#   e- p at 10 x 100 GeV (sqrt(s) = 63.25 GeV, s = 4000 GeV^2)
+#   ePIC Experiment at the Electron-Ion Collider (EIC)
+#
+# Purpose:
+#   Defines event selection cuts, detector fiducial acceptances (Roman Pots & B0),
+#   Monte Carlo cross section normalizations, 1D kinematic binning grids for
+#   detector resolution studies, and multi-dimensional binning grids (3D and 2D)
+#   for the diffractive reduced cross section analyses.
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# 1. Event Selection Cuts & Detector Acceptance Flags
+# ------------------------------------------------------------------------------
+# Detector activation flags:
+#   use_RP:       Enable Roman Pots tagger (theta < 5 mrad)
+#   use_B0:       Enable B0 forward spectrometer (5.5 < theta < 20 mrad)
+#   use_*_B0:     Variable-specific B0 flags (t, x_L, beta, theta)
+#
+# Inclusive DIS kinematic selection:
+#   Q2_min:       Minimum photon virtuality Q^2 [GeV^2]
+#   y_min, y_max: Inelasticity range (avoids photoproduction and low-y reconstruction limits)
+#   Ee_min:       Minimum scattered electron energy [GeV]
+#   etaE_min/max: Scattered electron pseudorapidity fiducial range in central detector
+#   sumEPz_min/max: Longitudinal energy-momentum balance sum(E - p_z) [GeV]
+#
+# Diffractive forward proton selection:
+#   xL_min, xL_max: Leading proton longitudinal momentum fraction E'_p / E_p
+#   theta_*_mrad:   Proton scattering angle limits in Roman Pots and B0 [mrad]
+#   t_*_min/max:    Four-momentum transfer squared |t| fiducial ranges [GeV^2]
+cuts:
+  use_RP: true
+  use_B0: true
+  use_t_B0: true
+  use_xL_B0: true
+  use_beta_B0: true
+  use_theta_B0: true
+
+  Q2_min: 5.5
+  y_min: 0.01
+  y_max: 0.95
+  Ee_min: 0.5
+  etaE_min: -2.4
+  etaE_max: 2.4
+  sumEPz_min: 15.0
+  sumEPz_max: 22.0
+  xL_min: 0.8
+  xL_max: 1.0
+  theta_RP_mrad_min: 0.0
+  theta_RP_mrad_max: 5.0
+  theta_B0_mrad_min: 5.5
+  theta_B0_mrad_max: 20.0
+  t_RP_min: 0.04
+  t_RP_max: 0.22
+  t_B0_min: 0.35
+  t_B0_max: 1.8
+
+# ------------------------------------------------------------------------------
+# 2. Cross Section Normalization & Target Integrated Luminosity
+# ------------------------------------------------------------------------------
+# sigma_total: Total generated Monte Carlo cross section [nb] (used for event weighting)
+# lumi:        Target integrated luminosity [fb^-1] (or scaling reference)
+sigma_total: 5.44
+lumi: 1.0
+
+# ------------------------------------------------------------------------------
+# 3. 1D Kinematic Bin Grids & Range Parameters
+# ------------------------------------------------------------------------------
+# Bin edges for 1D differential cross sections, resolution slicing, and control plots:
+#   Q2_bins:            Virtuality Q^2 [GeV^2]
+#   t_bins, trp, tb0:   Four-momentum transfer |t| [GeV^2] (combined, RP, B0)
+#   xpom_bins:          Fractional Pomeron momentum loss x_pom (xi)
+#   beta_bins:          Parton momentum fraction inside Pomeron beta = x_bj / x_pom
+#   y_bins:             Inelasticity y
+#   xbj_bins:           Bjorken scaling variable x_bj
+#   W2_bins:            Photon-proton center-of-mass energy squared W^2 [GeV^2]
+#   xL_bins, RP, B0:    Longitudinal proton momentum fraction x_L = p'_z / p_z
+#   mx2_bins:           Diffractive hadronic mass squared M_X^2 [GeV^2]
+#   Ee_bins:            Scattered electron energy [GeV]
+#
+# Fitting and plotting ranges:
+#   t_plot_range, t_fit_range, dsigma_plot_range: Limits for exponential dsigma/dt fits
+#   t_syst_factors:     Systematic uncertainty scaling factors per |t| bin
+Q2_bins: [5.50, 6.30, 7.95, 9.90, 12.20, 14.85, 17.88, 21.33, 25.23, 29.84, 35.08, 41.72, 50.05, 59.29, 68.77, 78.65, 89.19, 102.14, 116.35, 133.20, 150.00]
+t_bins: [0.04, 0.085, 0.1476, 0.228, 0.3524, 0.5445, 0.8413, 1.3, 2]
+xpom_bins: [0.001, 0.1, 0.2]
+beta_bins: [0.008, 0.017, 0.038, 0.096, 0.3, 1.0]
+y_bins: [0.0350, 0.0700, 0.1100, 0.1580, 0.2150, 0.2850, 0.3680, 0.4650, 0.5600, 0.6350, 0.6930, 0.7380, 0.7730, 0.8030, 0.8270, 0.8470, 0.8650, 0.8800, 0.8970, 0.9100, 0.9194, 0.9275, 0.9350, 0.9440, 0.9500]
+xbj_bins: [ 0.0015, 0.0019, 0.0025, 0.0031, 0.0039, 0.0052, 0.0070, 0.0100, 0.0150, 0.0250, 0.0470, 0.1000]
+W2_bins: [40.0, 53.3, 71.1, 94.9, 126.5, 168.7, 225.0, 300.0, 400.0, 533.4, 711.3, 948.6, 1265.0, 1686.8, 2249.4, 2999.6, 4000.0]
+trp_bins: [0.042, 0.07, 0.13, 0.22]
+tb0_bins: [0.35, 0.4224, 0.4966, 0.5828, 0.685, 0.8052, 1, 1.2, 1.5, 1.8]
+t_plot_range: [0.008, 1.8]
+t_fit_range: [0.0, 1.8]
+dsigma_plot_range: [0.0005, 50.0]
+t_syst_factors: [1.0008, 1.0020, 1.0017, 1.0000, 1.0007, 1.0216, 1.0107, 1.0091, 1.0268, 1.0655, 1.0013, 1.0006, 1.0088]
+xL_bins: [0.8, 0.9, 0.999]
+xL_RP_bins: [0.8, 0.9, 0.999]
+xL_B0_bins: [0.8, 0.9, 0.999]
+mx2_bins: [5.0, 9.1, 16.5, 30.1, 54.8, 99.6, 181.3, 329.8, 600.0]
+Ee_bins: [0.350, 0.374, 0.400, 0.428, 0.458, 0.489, 0.523, 0.560, 0.598, 0.640, 0.684, 0.732, 0.783, 0.837, 0.895, 0.957, 1.023, 1.094, 1.170, 1.251, 1.338, 1.431, 1.530, 1.636, 1.750, 1.871, 2.001, 2.139, 2.288, 2.446, 2.616, 2.797, 2.991, 3.199, 3.421, 3.658, 3.911, 4.183, 4.473, 4.783, 5.115, 5.469, 5.849, 6.254, 6.688, 7.152, 7.648, 8.178, 8.745, 9.352, 10.000]
+
+# ------------------------------------------------------------------------------
+# 4. Multi-Dimensional Binning Grids
+# ------------------------------------------------------------------------------
+# 3D Binning: Triple-differential binning grid in (Q^2, x_pom, beta)
+3D_bins:
+  - bin_id: 1
+    Q2_min: 5.0
+    Q2_max: 6.3
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 2
+    Q2_min: 5.0
+    Q2_max: 6.3
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 3
+    Q2_min: 5.0
+    Q2_max: 6.3
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 4
+    Q2_min: 5.0
+    Q2_max: 6.3
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 5
+    Q2_min: 5.0
+    Q2_max: 6.3
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 6
+    Q2_min: 5.0
+    Q2_max: 6.3
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 7
+    Q2_min: 5.0
+    Q2_max: 6.3
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 8
+    Q2_min: 5.0
+    Q2_max: 6.3
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 9
+    Q2_min: 5.0
+    Q2_max: 6.3
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 10
+    Q2_min: 5.0
+    Q2_max: 6.3
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 11
+    Q2_min: 6.3
+    Q2_max: 7.95
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 12
+    Q2_min: 6.3
+    Q2_max: 7.95
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 13
+    Q2_min: 6.3
+    Q2_max: 7.95
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 14
+    Q2_min: 6.3
+    Q2_max: 7.95
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 15
+    Q2_min: 6.3
+    Q2_max: 7.95
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 16
+    Q2_min: 6.3
+    Q2_max: 7.95
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 17
+    Q2_min: 6.3
+    Q2_max: 7.95
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 18
+    Q2_min: 6.3
+    Q2_max: 7.95
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 19
+    Q2_min: 6.3
+    Q2_max: 7.95
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 20
+    Q2_min: 6.3
+    Q2_max: 7.95
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 21
+    Q2_min: 7.95
+    Q2_max: 9.9
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 22
+    Q2_min: 7.95
+    Q2_max: 9.9
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 23
+    Q2_min: 7.95
+    Q2_max: 9.9
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 24
+    Q2_min: 7.95
+    Q2_max: 9.9
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 25
+    Q2_min: 7.95
+    Q2_max: 9.9
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 26
+    Q2_min: 7.95
+    Q2_max: 9.9
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 27
+    Q2_min: 7.95
+    Q2_max: 9.9
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 28
+    Q2_min: 7.95
+    Q2_max: 9.9
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 29
+    Q2_min: 7.95
+    Q2_max: 9.9
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 30
+    Q2_min: 7.95
+    Q2_max: 9.9
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 31
+    Q2_min: 9.9
+    Q2_max: 12.2
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 32
+    Q2_min: 9.9
+    Q2_max: 12.2
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 33
+    Q2_min: 9.9
+    Q2_max: 12.2
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 34
+    Q2_min: 9.9
+    Q2_max: 12.2
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 35
+    Q2_min: 9.9
+    Q2_max: 12.2
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 36
+    Q2_min: 9.9
+    Q2_max: 12.2
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 37
+    Q2_min: 9.9
+    Q2_max: 12.2
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 38
+    Q2_min: 9.9
+    Q2_max: 12.2
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 39
+    Q2_min: 9.9
+    Q2_max: 12.2
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 40
+    Q2_min: 9.9
+    Q2_max: 12.2
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 41
+    Q2_min: 12.2
+    Q2_max: 14.85
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 42
+    Q2_min: 12.2
+    Q2_max: 14.85
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 43
+    Q2_min: 12.2
+    Q2_max: 14.85
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 44
+    Q2_min: 12.2
+    Q2_max: 14.85
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 45
+    Q2_min: 12.2
+    Q2_max: 14.85
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 46
+    Q2_min: 12.2
+    Q2_max: 14.85
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 47
+    Q2_min: 12.2
+    Q2_max: 14.85
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 48
+    Q2_min: 12.2
+    Q2_max: 14.85
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 49
+    Q2_min: 12.2
+    Q2_max: 14.85
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 50
+    Q2_min: 12.2
+    Q2_max: 14.85
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 51
+    Q2_min: 14.85
+    Q2_max: 17.88
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 52
+    Q2_min: 14.85
+    Q2_max: 17.88
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 53
+    Q2_min: 14.85
+    Q2_max: 17.88
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 54
+    Q2_min: 14.85
+    Q2_max: 17.88
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 55
+    Q2_min: 14.85
+    Q2_max: 17.88
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 56
+    Q2_min: 14.85
+    Q2_max: 17.88
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 57
+    Q2_min: 14.85
+    Q2_max: 17.88
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 58
+    Q2_min: 14.85
+    Q2_max: 17.88
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 59
+    Q2_min: 14.85
+    Q2_max: 17.88
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 60
+    Q2_min: 14.85
+    Q2_max: 17.88
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 61
+    Q2_min: 17.88
+    Q2_max: 21.33
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 62
+    Q2_min: 17.88
+    Q2_max: 21.33
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 63
+    Q2_min: 17.88
+    Q2_max: 21.33
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 64
+    Q2_min: 17.88
+    Q2_max: 21.33
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 65
+    Q2_min: 17.88
+    Q2_max: 21.33
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 66
+    Q2_min: 17.88
+    Q2_max: 21.33
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 67
+    Q2_min: 17.88
+    Q2_max: 21.33
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 68
+    Q2_min: 17.88
+    Q2_max: 21.33
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 69
+    Q2_min: 17.88
+    Q2_max: 21.33
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 70
+    Q2_min: 17.88
+    Q2_max: 21.33
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 71
+    Q2_min: 21.33
+    Q2_max: 25.23
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 72
+    Q2_min: 21.33
+    Q2_max: 25.23
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 73
+    Q2_min: 21.33
+    Q2_max: 25.23
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 74
+    Q2_min: 21.33
+    Q2_max: 25.23
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 75
+    Q2_min: 21.33
+    Q2_max: 25.23
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 76
+    Q2_min: 21.33
+    Q2_max: 25.23
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 77
+    Q2_min: 21.33
+    Q2_max: 25.23
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 78
+    Q2_min: 21.33
+    Q2_max: 25.23
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 79
+    Q2_min: 21.33
+    Q2_max: 25.23
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 80
+    Q2_min: 21.33
+    Q2_max: 25.23
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 81
+    Q2_min: 25.23
+    Q2_max: 29.84
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 82
+    Q2_min: 25.23
+    Q2_max: 29.84
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 83
+    Q2_min: 25.23
+    Q2_max: 29.84
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 84
+    Q2_min: 25.23
+    Q2_max: 29.84
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 85
+    Q2_min: 25.23
+    Q2_max: 29.84
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 86
+    Q2_min: 25.23
+    Q2_max: 29.84
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 87
+    Q2_min: 25.23
+    Q2_max: 29.84
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 88
+    Q2_min: 25.23
+    Q2_max: 29.84
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 89
+    Q2_min: 25.23
+    Q2_max: 29.84
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 90
+    Q2_min: 25.23
+    Q2_max: 29.84
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 91
+    Q2_min: 29.84
+    Q2_max: 35.08
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 92
+    Q2_min: 29.84
+    Q2_max: 35.08
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 93
+    Q2_min: 29.84
+    Q2_max: 35.08
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 94
+    Q2_min: 29.84
+    Q2_max: 35.08
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 95
+    Q2_min: 29.84
+    Q2_max: 35.08
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 96
+    Q2_min: 29.84
+    Q2_max: 35.08
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 97
+    Q2_min: 29.84
+    Q2_max: 35.08
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 98
+    Q2_min: 29.84
+    Q2_max: 35.08
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 99
+    Q2_min: 29.84
+    Q2_max: 35.08
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 100
+    Q2_min: 29.84
+    Q2_max: 35.08
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 101
+    Q2_min: 35.08
+    Q2_max: 41.72
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 102
+    Q2_min: 35.08
+    Q2_max: 41.72
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 103
+    Q2_min: 35.08
+    Q2_max: 41.72
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 104
+    Q2_min: 35.08
+    Q2_max: 41.72
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 105
+    Q2_min: 35.08
+    Q2_max: 41.72
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 106
+    Q2_min: 35.08
+    Q2_max: 41.72
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 107
+    Q2_min: 35.08
+    Q2_max: 41.72
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 108
+    Q2_min: 35.08
+    Q2_max: 41.72
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 109
+    Q2_min: 35.08
+    Q2_max: 41.72
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 110
+    Q2_min: 35.08
+    Q2_max: 41.72
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 111
+    Q2_min: 41.72
+    Q2_max: 50.05
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 112
+    Q2_min: 41.72
+    Q2_max: 50.05
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 113
+    Q2_min: 41.72
+    Q2_max: 50.05
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 114
+    Q2_min: 41.72
+    Q2_max: 50.05
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 115
+    Q2_min: 41.72
+    Q2_max: 50.05
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 116
+    Q2_min: 41.72
+    Q2_max: 50.05
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 117
+    Q2_min: 41.72
+    Q2_max: 50.05
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 118
+    Q2_min: 41.72
+    Q2_max: 50.05
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 119
+    Q2_min: 41.72
+    Q2_max: 50.05
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 120
+    Q2_min: 41.72
+    Q2_max: 50.05
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 121
+    Q2_min: 50.05
+    Q2_max: 59.29
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 122
+    Q2_min: 50.05
+    Q2_max: 59.29
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 123
+    Q2_min: 50.05
+    Q2_max: 59.29
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 124
+    Q2_min: 50.05
+    Q2_max: 59.29
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 125
+    Q2_min: 50.05
+    Q2_max: 59.29
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 126
+    Q2_min: 50.05
+    Q2_max: 59.29
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 127
+    Q2_min: 50.05
+    Q2_max: 59.29
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 128
+    Q2_min: 50.05
+    Q2_max: 59.29
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 129
+    Q2_min: 50.05
+    Q2_max: 59.29
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 130
+    Q2_min: 50.05
+    Q2_max: 59.29
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 131
+    Q2_min: 59.29
+    Q2_max: 68.77
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 132
+    Q2_min: 59.29
+    Q2_max: 68.77
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 133
+    Q2_min: 59.29
+    Q2_max: 68.77
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 134
+    Q2_min: 59.29
+    Q2_max: 68.77
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 135
+    Q2_min: 59.29
+    Q2_max: 68.77
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 136
+    Q2_min: 59.29
+    Q2_max: 68.77
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 137
+    Q2_min: 59.29
+    Q2_max: 68.77
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 138
+    Q2_min: 59.29
+    Q2_max: 68.77
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 139
+    Q2_min: 59.29
+    Q2_max: 68.77
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 140
+    Q2_min: 59.29
+    Q2_max: 68.77
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 141
+    Q2_min: 68.77
+    Q2_max: 78.65
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 142
+    Q2_min: 68.77
+    Q2_max: 78.65
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 143
+    Q2_min: 68.77
+    Q2_max: 78.65
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 144
+    Q2_min: 68.77
+    Q2_max: 78.65
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 145
+    Q2_min: 68.77
+    Q2_max: 78.65
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 146
+    Q2_min: 68.77
+    Q2_max: 78.65
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 147
+    Q2_min: 68.77
+    Q2_max: 78.65
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 148
+    Q2_min: 68.77
+    Q2_max: 78.65
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 149
+    Q2_min: 68.77
+    Q2_max: 78.65
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 150
+    Q2_min: 68.77
+    Q2_max: 78.65
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 151
+    Q2_min: 78.65
+    Q2_max: 89.19
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 152
+    Q2_min: 78.65
+    Q2_max: 89.19
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 153
+    Q2_min: 78.65
+    Q2_max: 89.19
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 154
+    Q2_min: 78.65
+    Q2_max: 89.19
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 155
+    Q2_min: 78.65
+    Q2_max: 89.19
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 156
+    Q2_min: 78.65
+    Q2_max: 89.19
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 157
+    Q2_min: 78.65
+    Q2_max: 89.19
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 158
+    Q2_min: 78.65
+    Q2_max: 89.19
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 159
+    Q2_min: 78.65
+    Q2_max: 89.19
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 160
+    Q2_min: 78.65
+    Q2_max: 89.19
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 161
+    Q2_min: 89.19
+    Q2_max: 102.14
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 162
+    Q2_min: 89.19
+    Q2_max: 102.14
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 163
+    Q2_min: 89.19
+    Q2_max: 102.14
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 164
+    Q2_min: 89.19
+    Q2_max: 102.14
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 165
+    Q2_min: 89.19
+    Q2_max: 102.14
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 166
+    Q2_min: 89.19
+    Q2_max: 102.14
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 167
+    Q2_min: 89.19
+    Q2_max: 102.14
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 168
+    Q2_min: 89.19
+    Q2_max: 102.14
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 169
+    Q2_min: 89.19
+    Q2_max: 102.14
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 170
+    Q2_min: 89.19
+    Q2_max: 102.14
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 171
+    Q2_min: 102.14
+    Q2_max: 116.35
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 172
+    Q2_min: 102.14
+    Q2_max: 116.35
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 173
+    Q2_min: 102.14
+    Q2_max: 116.35
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 174
+    Q2_min: 102.14
+    Q2_max: 116.35
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 175
+    Q2_min: 102.14
+    Q2_max: 116.35
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 176
+    Q2_min: 102.14
+    Q2_max: 116.35
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 177
+    Q2_min: 102.14
+    Q2_max: 116.35
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 178
+    Q2_min: 102.14
+    Q2_max: 116.35
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 179
+    Q2_min: 102.14
+    Q2_max: 116.35
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 180
+    Q2_min: 102.14
+    Q2_max: 116.35
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 181
+    Q2_min: 116.35
+    Q2_max: 133.2
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 182
+    Q2_min: 116.35
+    Q2_max: 133.2
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 183
+    Q2_min: 116.35
+    Q2_max: 133.2
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 184
+    Q2_min: 116.35
+    Q2_max: 133.2
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 185
+    Q2_min: 116.35
+    Q2_max: 133.2
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 186
+    Q2_min: 116.35
+    Q2_max: 133.2
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 187
+    Q2_min: 116.35
+    Q2_max: 133.2
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 188
+    Q2_min: 116.35
+    Q2_max: 133.2
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 189
+    Q2_min: 116.35
+    Q2_max: 133.2
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 190
+    Q2_min: 116.35
+    Q2_max: 133.2
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 191
+    Q2_min: 133.2
+    Q2_max: 150.0
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 192
+    Q2_min: 133.2
+    Q2_max: 150.0
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 193
+    Q2_min: 133.2
+    Q2_max: 150.0
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 194
+    Q2_min: 133.2
+    Q2_max: 150.0
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 195
+    Q2_min: 133.2
+    Q2_max: 150.0
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 196
+    Q2_min: 133.2
+    Q2_max: 150.0
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 197
+    Q2_min: 133.2
+    Q2_max: 150.0
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 198
+    Q2_min: 133.2
+    Q2_max: 150.0
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 199
+    Q2_min: 133.2
+    Q2_max: 150.0
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 200
+    Q2_min: 133.2
+    Q2_max: 150.0
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.3
+    beta_max: 1.0
+
+# 2D Binning Grid: (Q^2, beta)
+Q2_beta_2D_bins:
+  - bin_id: 0
+    Q2_min: 5.0
+    Q2_max: 6.3
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 1
+    Q2_min: 5.0
+    Q2_max: 6.3
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 2
+    Q2_min: 5.0
+    Q2_max: 6.3
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 3
+    Q2_min: 5.0
+    Q2_max: 6.3
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 4
+    Q2_min: 5.0
+    Q2_max: 6.3
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 5
+    Q2_min: 6.3
+    Q2_max: 7.95
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 6
+    Q2_min: 6.3
+    Q2_max: 7.95
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 7
+    Q2_min: 6.3
+    Q2_max: 7.95
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 8
+    Q2_min: 6.3
+    Q2_max: 7.95
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 9
+    Q2_min: 6.3
+    Q2_max: 7.95
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 10
+    Q2_min: 7.95
+    Q2_max: 9.9
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 11
+    Q2_min: 7.95
+    Q2_max: 9.9
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 12
+    Q2_min: 7.95
+    Q2_max: 9.9
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 13
+    Q2_min: 7.95
+    Q2_max: 9.9
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 14
+    Q2_min: 7.95
+    Q2_max: 9.9
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 15
+    Q2_min: 9.9
+    Q2_max: 12.2
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 16
+    Q2_min: 9.9
+    Q2_max: 12.2
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 17
+    Q2_min: 9.9
+    Q2_max: 12.2
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 18
+    Q2_min: 9.9
+    Q2_max: 12.2
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 19
+    Q2_min: 9.9
+    Q2_max: 12.2
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 20
+    Q2_min: 12.2
+    Q2_max: 14.85
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 21
+    Q2_min: 12.2
+    Q2_max: 14.85
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 22
+    Q2_min: 12.2
+    Q2_max: 14.85
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 23
+    Q2_min: 12.2
+    Q2_max: 14.85
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 24
+    Q2_min: 12.2
+    Q2_max: 14.85
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 25
+    Q2_min: 14.85
+    Q2_max: 17.88
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 26
+    Q2_min: 14.85
+    Q2_max: 17.88
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 27
+    Q2_min: 14.85
+    Q2_max: 17.88
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 28
+    Q2_min: 14.85
+    Q2_max: 17.88
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 29
+    Q2_min: 14.85
+    Q2_max: 17.88
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 30
+    Q2_min: 17.88
+    Q2_max: 21.33
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 31
+    Q2_min: 17.88
+    Q2_max: 21.33
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 32
+    Q2_min: 17.88
+    Q2_max: 21.33
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 33
+    Q2_min: 17.88
+    Q2_max: 21.33
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 34
+    Q2_min: 17.88
+    Q2_max: 21.33
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 35
+    Q2_min: 21.33
+    Q2_max: 25.23
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 36
+    Q2_min: 21.33
+    Q2_max: 25.23
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 37
+    Q2_min: 21.33
+    Q2_max: 25.23
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 38
+    Q2_min: 21.33
+    Q2_max: 25.23
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 39
+    Q2_min: 21.33
+    Q2_max: 25.23
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 40
+    Q2_min: 25.23
+    Q2_max: 29.84
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 41
+    Q2_min: 25.23
+    Q2_max: 29.84
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 42
+    Q2_min: 25.23
+    Q2_max: 29.84
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 43
+    Q2_min: 25.23
+    Q2_max: 29.84
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 44
+    Q2_min: 25.23
+    Q2_max: 29.84
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 45
+    Q2_min: 29.84
+    Q2_max: 35.08
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 46
+    Q2_min: 29.84
+    Q2_max: 35.08
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 47
+    Q2_min: 29.84
+    Q2_max: 35.08
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 48
+    Q2_min: 29.84
+    Q2_max: 35.08
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 49
+    Q2_min: 29.84
+    Q2_max: 35.08
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 50
+    Q2_min: 35.08
+    Q2_max: 41.72
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 51
+    Q2_min: 35.08
+    Q2_max: 41.72
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 52
+    Q2_min: 35.08
+    Q2_max: 41.72
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 53
+    Q2_min: 35.08
+    Q2_max: 41.72
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 54
+    Q2_min: 35.08
+    Q2_max: 41.72
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 55
+    Q2_min: 41.72
+    Q2_max: 50.05
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 56
+    Q2_min: 41.72
+    Q2_max: 50.05
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 57
+    Q2_min: 41.72
+    Q2_max: 50.05
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 58
+    Q2_min: 41.72
+    Q2_max: 50.05
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 59
+    Q2_min: 41.72
+    Q2_max: 50.05
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 60
+    Q2_min: 50.05
+    Q2_max: 59.29
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 61
+    Q2_min: 50.05
+    Q2_max: 59.29
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 62
+    Q2_min: 50.05
+    Q2_max: 59.29
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 63
+    Q2_min: 50.05
+    Q2_max: 59.29
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 64
+    Q2_min: 50.05
+    Q2_max: 59.29
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 65
+    Q2_min: 59.29
+    Q2_max: 68.77
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 66
+    Q2_min: 59.29
+    Q2_max: 68.77
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 67
+    Q2_min: 59.29
+    Q2_max: 68.77
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 68
+    Q2_min: 59.29
+    Q2_max: 68.77
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 69
+    Q2_min: 59.29
+    Q2_max: 68.77
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 70
+    Q2_min: 68.77
+    Q2_max: 78.65
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 71
+    Q2_min: 68.77
+    Q2_max: 78.65
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 72
+    Q2_min: 68.77
+    Q2_max: 78.65
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 73
+    Q2_min: 68.77
+    Q2_max: 78.65
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 74
+    Q2_min: 68.77
+    Q2_max: 78.65
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 75
+    Q2_min: 78.65
+    Q2_max: 89.19
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 76
+    Q2_min: 78.65
+    Q2_max: 89.19
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 77
+    Q2_min: 78.65
+    Q2_max: 89.19
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 78
+    Q2_min: 78.65
+    Q2_max: 89.19
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 79
+    Q2_min: 78.65
+    Q2_max: 89.19
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 80
+    Q2_min: 89.19
+    Q2_max: 102.14
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 81
+    Q2_min: 89.19
+    Q2_max: 102.14
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 82
+    Q2_min: 89.19
+    Q2_max: 102.14
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 83
+    Q2_min: 89.19
+    Q2_max: 102.14
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 84
+    Q2_min: 89.19
+    Q2_max: 102.14
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 85
+    Q2_min: 102.14
+    Q2_max: 116.35
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 86
+    Q2_min: 102.14
+    Q2_max: 116.35
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 87
+    Q2_min: 102.14
+    Q2_max: 116.35
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 88
+    Q2_min: 102.14
+    Q2_max: 116.35
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 89
+    Q2_min: 102.14
+    Q2_max: 116.35
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 90
+    Q2_min: 116.35
+    Q2_max: 133.2
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 91
+    Q2_min: 116.35
+    Q2_max: 133.2
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 92
+    Q2_min: 116.35
+    Q2_max: 133.2
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 93
+    Q2_min: 116.35
+    Q2_max: 133.2
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 94
+    Q2_min: 116.35
+    Q2_max: 133.2
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 95
+    Q2_min: 133.2
+    Q2_max: 150.0
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 96
+    Q2_min: 133.2
+    Q2_max: 150.0
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 97
+    Q2_min: 133.2
+    Q2_max: 150.0
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 98
+    Q2_min: 133.2
+    Q2_max: 150.0
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 99
+    Q2_min: 133.2
+    Q2_max: 150.0
+    beta_min: 0.3
+    beta_max: 1.0
+
+# 2D Binning Grid: (Q^2, x_pom)
+Q2_xpom_2D_bins:
+  - bin_id: 0
+    Q2_min: 5.0
+    Q2_max: 6.3
+    xpom_min: 0.001
+    xpom_max: 0.1
+  - bin_id: 1
+    Q2_min: 5.0
+    Q2_max: 6.3
+    xpom_min: 0.1
+    xpom_max: 0.2
+  - bin_id: 2
+    Q2_min: 6.3
+    Q2_max: 7.95
+    xpom_min: 0.001
+    xpom_max: 0.1
+  - bin_id: 3
+    Q2_min: 6.3
+    Q2_max: 7.95
+    xpom_min: 0.1
+    xpom_max: 0.2
+  - bin_id: 4
+    Q2_min: 7.95
+    Q2_max: 9.9
+    xpom_min: 0.001
+    xpom_max: 0.1
+  - bin_id: 5
+    Q2_min: 7.95
+    Q2_max: 9.9
+    xpom_min: 0.1
+    xpom_max: 0.2
+  - bin_id: 6
+    Q2_min: 9.9
+    Q2_max: 12.2
+    xpom_min: 0.001
+    xpom_max: 0.1
+  - bin_id: 7
+    Q2_min: 9.9
+    Q2_max: 12.2
+    xpom_min: 0.1
+    xpom_max: 0.2
+  - bin_id: 8
+    Q2_min: 12.2
+    Q2_max: 14.85
+    xpom_min: 0.001
+    xpom_max: 0.1
+  - bin_id: 9
+    Q2_min: 12.2
+    Q2_max: 14.85
+    xpom_min: 0.1
+    xpom_max: 0.2
+  - bin_id: 10
+    Q2_min: 14.85
+    Q2_max: 17.88
+    xpom_min: 0.001
+    xpom_max: 0.1
+  - bin_id: 11
+    Q2_min: 14.85
+    Q2_max: 17.88
+    xpom_min: 0.1
+    xpom_max: 0.2
+  - bin_id: 12
+    Q2_min: 17.88
+    Q2_max: 21.33
+    xpom_min: 0.001
+    xpom_max: 0.1
+  - bin_id: 13
+    Q2_min: 17.88
+    Q2_max: 21.33
+    xpom_min: 0.1
+    xpom_max: 0.2
+  - bin_id: 14
+    Q2_min: 21.33
+    Q2_max: 25.23
+    xpom_min: 0.001
+    xpom_max: 0.1
+  - bin_id: 15
+    Q2_min: 21.33
+    Q2_max: 25.23
+    xpom_min: 0.1
+    xpom_max: 0.2
+  - bin_id: 16
+    Q2_min: 25.23
+    Q2_max: 29.84
+    xpom_min: 0.001
+    xpom_max: 0.1
+  - bin_id: 17
+    Q2_min: 25.23
+    Q2_max: 29.84
+    xpom_min: 0.1
+    xpom_max: 0.2
+  - bin_id: 18
+    Q2_min: 29.84
+    Q2_max: 35.08
+    xpom_min: 0.001
+    xpom_max: 0.1
+  - bin_id: 19
+    Q2_min: 29.84
+    Q2_max: 35.08
+    xpom_min: 0.1
+    xpom_max: 0.2
+  - bin_id: 20
+    Q2_min: 35.08
+    Q2_max: 41.72
+    xpom_min: 0.001
+    xpom_max: 0.1
+  - bin_id: 21
+    Q2_min: 35.08
+    Q2_max: 41.72
+    xpom_min: 0.1
+    xpom_max: 0.2
+  - bin_id: 22
+    Q2_min: 41.72
+    Q2_max: 50.05
+    xpom_min: 0.001
+    xpom_max: 0.1
+  - bin_id: 23
+    Q2_min: 41.72
+    Q2_max: 50.05
+    xpom_min: 0.1
+    xpom_max: 0.2
+  - bin_id: 24
+    Q2_min: 50.05
+    Q2_max: 59.29
+    xpom_min: 0.001
+    xpom_max: 0.1
+  - bin_id: 25
+    Q2_min: 50.05
+    Q2_max: 59.29
+    xpom_min: 0.1
+    xpom_max: 0.2
+  - bin_id: 26
+    Q2_min: 59.29
+    Q2_max: 68.77
+    xpom_min: 0.001
+    xpom_max: 0.1
+  - bin_id: 27
+    Q2_min: 59.29
+    Q2_max: 68.77
+    xpom_min: 0.1
+    xpom_max: 0.2
+  - bin_id: 28
+    Q2_min: 68.77
+    Q2_max: 78.65
+    xpom_min: 0.001
+    xpom_max: 0.1
+  - bin_id: 29
+    Q2_min: 68.77
+    Q2_max: 78.65
+    xpom_min: 0.1
+    xpom_max: 0.2
+  - bin_id: 30
+    Q2_min: 78.65
+    Q2_max: 89.19
+    xpom_min: 0.001
+    xpom_max: 0.1
+  - bin_id: 31
+    Q2_min: 78.65
+    Q2_max: 89.19
+    xpom_min: 0.1
+    xpom_max: 0.2
+  - bin_id: 32
+    Q2_min: 89.19
+    Q2_max: 102.14
+    xpom_min: 0.001
+    xpom_max: 0.1
+  - bin_id: 33
+    Q2_min: 89.19
+    Q2_max: 102.14
+    xpom_min: 0.1
+    xpom_max: 0.2
+  - bin_id: 34
+    Q2_min: 102.14
+    Q2_max: 116.35
+    xpom_min: 0.001
+    xpom_max: 0.1
+  - bin_id: 35
+    Q2_min: 102.14
+    Q2_max: 116.35
+    xpom_min: 0.1
+    xpom_max: 0.2
+  - bin_id: 36
+    Q2_min: 116.35
+    Q2_max: 133.2
+    xpom_min: 0.001
+    xpom_max: 0.1
+  - bin_id: 37
+    Q2_min: 116.35
+    Q2_max: 133.2
+    xpom_min: 0.1
+    xpom_max: 0.2
+  - bin_id: 38
+    Q2_min: 133.2
+    Q2_max: 150.0
+    xpom_min: 0.001
+    xpom_max: 0.1
+  - bin_id: 39
+    Q2_min: 133.2
+    Q2_max: 150.0
+    xpom_min: 0.1
+    xpom_max: 0.2
+
+# 2D Binning Grid: (x_pom, beta)
+xpom_beta_2D_bins:
+  - bin_id: 0
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 1
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 2
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 3
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 4
+    xpom_min: 0.001
+    xpom_max: 0.1
+    beta_min: 0.3
+    beta_max: 1.0
+  - bin_id: 5
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.008
+    beta_max: 0.017
+  - bin_id: 6
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.017
+    beta_max: 0.038
+  - bin_id: 7
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.038
+    beta_max: 0.096
+  - bin_id: 8
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.096
+    beta_max: 0.3
+  - bin_id: 9
+    xpom_min: 0.1
+    xpom_max: 0.2
+    beta_min: 0.3
+    beta_max: 1.0
+
+# 2D Binning Grid: (Q^2, x_bj)
+Q2_xbj_2D_bins:
+  - bin_id: 0
+    Q2_min: 5.50
+    Q2_max: 6.30
+    xbj_min: 0.0015
+    xbj_max: 0.0019
+  - bin_id: 1
+    Q2_min: 5.50
+    Q2_max: 6.30
+    xbj_min: 0.0019
+    xbj_max: 0.0025
+  - bin_id: 2
+    Q2_min: 5.50
+    Q2_max: 6.30
+    xbj_min: 0.0025
+    xbj_max: 0.0031
+  - bin_id: 3
+    Q2_min: 5.50
+    Q2_max: 6.30
+    xbj_min: 0.0031
+    xbj_max: 0.0039
+  - bin_id: 4
+    Q2_min: 5.50
+    Q2_max: 6.30
+    xbj_min: 0.0039
+    xbj_max: 0.0052
+  - bin_id: 5
+    Q2_min: 5.50
+    Q2_max: 6.30
+    xbj_min: 0.0052
+    xbj_max: 0.0070
+  - bin_id: 6
+    Q2_min: 5.50
+    Q2_max: 6.30
+    xbj_min: 0.0070
+    xbj_max: 0.0100
+  - bin_id: 7
+    Q2_min: 5.50
+    Q2_max: 6.30
+    xbj_min: 0.0100
+    xbj_max: 0.0150
+  - bin_id: 8
+    Q2_min: 5.50
+    Q2_max: 6.30
+    xbj_min: 0.0150
+    xbj_max: 0.0250
+  - bin_id: 9
+    Q2_min: 5.50
+    Q2_max: 6.30
+    xbj_min: 0.0250
+    xbj_max: 0.0470
+  - bin_id: 10
+    Q2_min: 5.50
+    Q2_max: 6.30
+    xbj_min: 0.0470
+    xbj_max: 0.1000
+
+  - bin_id: 12
+    Q2_min: 6.30
+    Q2_max: 7.95
+    xbj_min: 0.0019
+    xbj_max: 0.0025
+  - bin_id: 13
+    Q2_min: 6.30
+    Q2_max: 7.95
+    xbj_min: 0.0025
+    xbj_max: 0.0031
+  - bin_id: 14
+    Q2_min: 6.30
+    Q2_max: 7.95
+    xbj_min: 0.0031
+    xbj_max: 0.0039
+  - bin_id: 15
+    Q2_min: 6.30
+    Q2_max: 7.95
+    xbj_min: 0.0039
+    xbj_max: 0.0052
+  - bin_id: 16
+    Q2_min: 6.30
+    Q2_max: 7.95
+    xbj_min: 0.0052
+    xbj_max: 0.0070
+  - bin_id: 17
+    Q2_min: 6.30
+    Q2_max: 7.95
+    xbj_min: 0.0070
+    xbj_max: 0.0100
+  - bin_id: 18
+    Q2_min: 6.30
+    Q2_max: 7.95
+    xbj_min: 0.0100
+    xbj_max: 0.0150
+  - bin_id: 19
+    Q2_min: 6.30
+    Q2_max: 7.95
+    xbj_min: 0.0150
+    xbj_max: 0.0250
+  - bin_id: 20
+    Q2_min: 6.30
+    Q2_max: 7.95
+    xbj_min: 0.0250
+    xbj_max: 0.0470
+  - bin_id: 21
+    Q2_min: 6.30
+    Q2_max: 7.95
+    xbj_min: 0.0470
+    xbj_max: 0.1000
+  
+  - bin_id: 24
+    Q2_min: 7.95
+    Q2_max: 9.90
+    xbj_min: 0.0025
+    xbj_max: 0.0031
+  - bin_id: 25
+    Q2_min: 7.95
+    Q2_max: 9.90
+    xbj_min: 0.0031
+    xbj_max: 0.0039
+  - bin_id: 26
+    Q2_min: 7.95
+    Q2_max: 9.90
+    xbj_min: 0.0039
+    xbj_max: 0.0052
+  - bin_id: 27
+    Q2_min: 7.95
+    Q2_max: 9.90
+    xbj_min: 0.0052
+    xbj_max: 0.0070
+  - bin_id: 28
+    Q2_min: 7.95
+    Q2_max: 9.90
+    xbj_min: 0.0070
+    xbj_max: 0.0100
+  - bin_id: 29
+    Q2_min: 7.95
+    Q2_max: 9.90
+    xbj_min: 0.0100
+    xbj_max: 0.0150
+  - bin_id: 30
+    Q2_min: 7.95
+    Q2_max: 9.90
+    xbj_min: 0.0150
+    xbj_max: 0.0250
+  - bin_id: 31
+    Q2_min: 7.95
+    Q2_max: 9.90
+    xbj_min: 0.0250
+    xbj_max: 0.0470
+  - bin_id: 32
+    Q2_min: 7.95
+    Q2_max: 9.90
+    xbj_min: 0.0470
+    xbj_max: 0.1000
+
+  - bin_id: 36
+    Q2_min: 9.90
+    Q2_max: 12.20
+    xbj_min: 0.0031
+    xbj_max: 0.0039
+  - bin_id: 37
+    Q2_min: 9.90
+    Q2_max: 12.20
+    xbj_min: 0.0039
+    xbj_max: 0.0052
+  - bin_id: 38
+    Q2_min: 9.90
+    Q2_max: 12.20
+    xbj_min: 0.0052
+    xbj_max: 0.0070
+  - bin_id: 39
+    Q2_min: 9.90
+    Q2_max: 12.20
+    xbj_min: 0.0070
+    xbj_max: 0.0100
+  - bin_id: 40
+    Q2_min: 9.90
+    Q2_max: 12.20
+    xbj_min: 0.0100
+    xbj_max: 0.0150
+  - bin_id: 41
+    Q2_min: 9.90
+    Q2_max: 12.20
+    xbj_min: 0.0150
+    xbj_max: 0.0250
+  - bin_id: 42
+    Q2_min: 9.90
+    Q2_max: 12.20
+    xbj_min: 0.0250
+    xbj_max: 0.0470
+  - bin_id: 43
+    Q2_min: 9.90
+    Q2_max: 12.20
+    xbj_min: 0.0470
+    xbj_max: 0.1000
+  
+  - bin_id: 48
+    Q2_min: 12.20
+    Q2_max: 14.85
+    xbj_min: 0.0039
+    xbj_max: 0.0052
+  - bin_id: 49
+    Q2_min: 12.20
+    Q2_max: 14.85
+    xbj_min: 0.0052
+    xbj_max: 0.0070
+  - bin_id: 50
+    Q2_min: 12.20
+    Q2_max: 14.85
+    xbj_min: 0.0070
+    xbj_max: 0.0100
+  - bin_id: 51
+    Q2_min: 12.20
+    Q2_max: 14.85
+    xbj_min: 0.0100
+    xbj_max: 0.0150
+  - bin_id: 52
+    Q2_min: 12.20
+    Q2_max: 14.85
+    xbj_min: 0.0150
+    xbj_max: 0.0250
+  - bin_id: 53
+    Q2_min: 12.20
+    Q2_max: 14.85
+    xbj_min: 0.0250
+    xbj_max: 0.0470
+  - bin_id: 54
+    Q2_min: 12.20
+    Q2_max: 14.85
+    xbj_min: 0.0470
+    xbj_max: 0.1000
+  
+  - bin_id: 60
+    Q2_min: 14.85
+    Q2_max: 17.88
+    xbj_min: 0.0052
+    xbj_max: 0.0070
+  - bin_id: 61
+    Q2_min: 14.85
+    Q2_max: 17.88
+    xbj_min: 0.0070
+    xbj_max: 0.0100
+  - bin_id: 62
+    Q2_min: 14.85
+    Q2_max: 17.88
+    xbj_min: 0.0100
+    xbj_max: 0.0150
+  - bin_id: 63
+    Q2_min: 14.85
+    Q2_max: 17.88
+    xbj_min: 0.0150
+    xbj_max: 0.0250
+  - bin_id: 64
+    Q2_min: 14.85
+    Q2_max: 17.88
+    xbj_min: 0.0250
+    xbj_max: 0.0470
+  - bin_id: 65
+    Q2_min: 14.85
+    Q2_max: 17.88
+    xbj_min: 0.0470
+    xbj_max: 0.1000
+  
+  - bin_id: 71
+    Q2_min: 17.88
+    Q2_max: 21.33
+    xbj_min: 0.0052
+    xbj_max: 0.0070
+  - bin_id: 72
+    Q2_min: 17.88
+    Q2_max: 21.33
+    xbj_min: 0.0070
+    xbj_max: 0.0100
+  - bin_id: 73
+    Q2_min: 17.88
+    Q2_max: 21.33
+    xbj_min: 0.0100
+    xbj_max: 0.0150
+  - bin_id: 74
+    Q2_min: 17.88
+    Q2_max: 21.33
+    xbj_min: 0.0150
+    xbj_max: 0.0250
+  - bin_id: 75
+    Q2_min: 17.88
+    Q2_max: 21.33
+    xbj_min: 0.0250
+    xbj_max: 0.0470
+  - bin_id: 76
+    Q2_min: 17.88
+    Q2_max: 21.33
+    xbj_min: 0.0470
+    xbj_max: 0.1000
+ 
+  - bin_id: 83
+    Q2_min: 21.33
+    Q2_max: 25.23
+    xbj_min: 0.0070
+    xbj_max: 0.0100
+  - bin_id: 84
+    Q2_min: 21.33
+    Q2_max: 25.23
+    xbj_min: 0.0100
+    xbj_max: 0.0150
+  - bin_id: 85
+    Q2_min: 21.33
+    Q2_max: 25.23
+    xbj_min: 0.0150
+    xbj_max: 0.0250
+  - bin_id: 86
+    Q2_min: 21.33
+    Q2_max: 25.23
+    xbj_min: 0.0250
+    xbj_max: 0.0470
+  - bin_id: 87
+    Q2_min: 21.33
+    Q2_max: 25.23
+    xbj_min: 0.0470
+    xbj_max: 0.1000
+  
+  - bin_id: 94
+    Q2_min: 25.23
+    Q2_max: 29.84
+    xbj_min: 0.0070
+    xbj_max: 0.0100
+  - bin_id: 95
+    Q2_min: 25.23
+    Q2_max: 29.84
+    xbj_min: 0.0100
+    xbj_max: 0.0150
+  - bin_id: 96
+    Q2_min: 25.23
+    Q2_max: 29.84
+    xbj_min: 0.0150
+    xbj_max: 0.0250
+  - bin_id: 97
+    Q2_min: 25.23
+    Q2_max: 29.84
+    xbj_min: 0.0250
+    xbj_max: 0.0470
+  - bin_id: 98
+    Q2_min: 25.23
+    Q2_max: 29.84
+    xbj_min: 0.0470
+    xbj_max: 0.1000
+  
+  - bin_id: 106
+    Q2_min: 29.84
+    Q2_max: 35.08
+    xbj_min: 0.0100
+    xbj_max: 0.0150
+  - bin_id: 107
+    Q2_min: 29.84
+    Q2_max: 35.08
+    xbj_min: 0.0150
+    xbj_max: 0.0250
+  - bin_id: 108
+    Q2_min: 29.84
+    Q2_max: 35.08
+    xbj_min: 0.0250
+    xbj_max: 0.0470
+  - bin_id: 109
+    Q2_min: 29.84
+    Q2_max: 35.08
+    xbj_min: 0.0470
+    xbj_max: 0.1000
+  
+  - bin_id: 117
+    Q2_min: 35.08
+    Q2_max: 41.72
+    xbj_min: 0.0100
+    xbj_max: 0.0150
+  - bin_id: 118
+    Q2_min: 35.08
+    Q2_max: 41.72
+    xbj_min: 0.0150
+    xbj_max: 0.0250
+  - bin_id: 119
+    Q2_min: 35.08
+    Q2_max: 41.72
+    xbj_min: 0.0250
+    xbj_max: 0.0470
+  - bin_id: 120
+    Q2_min: 35.08
+    Q2_max: 41.72
+    xbj_min: 0.0470
+    xbj_max: 0.1000
+ 
+  - bin_id: 129
+    Q2_min: 41.72
+    Q2_max: 50.05
+    xbj_min: 0.0150
+    xbj_max: 0.0250
+  - bin_id: 130
+    Q2_min: 41.72
+    Q2_max: 50.05
+    xbj_min: 0.0250
+    xbj_max: 0.0470
+  - bin_id: 131
+    Q2_min: 41.72
+    Q2_max: 50.05
+    xbj_min: 0.0470
+    xbj_max: 0.1000
+ 
+  - bin_id: 140
+    Q2_min: 50.05
+    Q2_max: 59.29
+    xbj_min: 0.0150
+    xbj_max: 0.0250
+  - bin_id: 141
+    Q2_min: 50.05
+    Q2_max: 59.29
+    xbj_min: 0.0250
+    xbj_max: 0.0470
+  - bin_id: 142
+    Q2_min: 50.05
+    Q2_max: 59.29
+    xbj_min: 0.0470
+    xbj_max: 0.1000
+
+  - bin_id: 152
+    Q2_min: 59.29
+    Q2_max: 68.77
+    xbj_min: 0.0250
+    xbj_max: 0.0470
+  - bin_id: 153
+    Q2_min: 59.29
+    Q2_max: 68.77
+    xbj_min: 0.0470
+    xbj_max: 0.1000
+ 
+  - bin_id: 163
+    Q2_min: 68.77
+    Q2_max: 78.65
+    xbj_min: 0.0250
+    xbj_max: 0.0470
+  - bin_id: 164
+    Q2_min: 68.77
+    Q2_max: 78.65
+    xbj_min: 0.0470
+    xbj_max: 0.1000
+
+  - bin_id: 174
+    Q2_min: 78.65
+    Q2_max: 89.19
+    xbj_min: 0.0250
+    xbj_max: 0.0470
+  - bin_id: 175
+    Q2_min: 78.65
+    Q2_max: 89.19
+    xbj_min: 0.0470
+    xbj_max: 0.1000
+
+  - bin_id: 186
+    Q2_min: 89.19
+    Q2_max: 102.14
+    xbj_min: 0.0470
+    xbj_max: 0.1000
+
+  - bin_id: 197
+    Q2_min: 102.14
+    Q2_max: 116.35
+    xbj_min: 0.0470
+    xbj_max: 0.1000
+
+  - bin_id: 208
+    Q2_min: 116.35
+    Q2_max: 133.20
+    xbj_min: 0.0470
+    xbj_max: 0.1000
+
+  - bin_id: 219
+    Q2_min: 133.20
+    Q2_max: 150.00
+    xbj_min: 0.0470
+    xbj_max: 0.1000
