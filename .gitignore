@@ -8,9 +8,6 @@ build/
 10x100_26.03.1/
 10x100/
 
-# ROOT output files
-*.root
-
 # Editor & build tool artifacts
 .clangd/
 .vscode/
