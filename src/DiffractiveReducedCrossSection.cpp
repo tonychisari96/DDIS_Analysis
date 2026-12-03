@@ -6,6 +6,20 @@
 // projects cross sections in slices of Q2 and beta, draws Data / MC ratio panels,
 // and extracts detector acceptances across kinematic bins.
 //
+// Cross-section definition (fix/fiducial-bin-volume):
+//   The truth-level selection (Steering.cpp: passTruthVisible*) restricts events to
+//   Q2 > Q2_min, y_min < y < y_max (and the scattered-electron E', eta window). A
+//   (Q2, beta, x_pom) bin is a rectangular box, but y = Q2 / (s beta x_pom), so part of a
+//   box can lie outside these cuts or beyond the kinematic limit y < 1. The event counts
+//   are therefore divided by the volume of the box INSIDE the cuts (dV_fid), not by the
+//   full box volume, and the kinematic factor Q^4 beta x_pom / (2 pi alpha^2 Y+) is
+//   averaged event by event over the truth sample instead of being evaluated at the
+//   arithmetic bin centre. The result is the average of x_pom*sigma_r over the fiducial
+//   part of the bin, quoted at the centroid of that region (Q2_ref, beta_ref, xpom_ref).
+//   Bins with less than `min_fid_fraction` (YAML, default 0.5) of their volume inside
+//   the cuts are dropped. The proton |t| / theta and Sum(E-pz) truth cuts are not part
+//   of this volume: the result is still restricted to that |t| range.
+//
 // Compilation:
 //   g++ -Wall -Wextra src/DiffractiveReducedCrossSection.cpp -Iinclude \
 //       -lyaml-cpp -o DiffractiveReducedCrossSection $(root-config --cflags --glibs)
@@ -18,7 +32,11 @@
 #include <cmath>
 #include <fstream>
 #include <iostream>
+#include <map>
+#include <set>
 #include <string>
+#include <tuple>
+#include <utility>
 #include <vector>
 #include <yaml-cpp/yaml.h>
 
@@ -177,7 +195,70 @@ struct Bin3D {
     double acc_err = 0.0;
     double yield = 0.0;
     double yield_err = 0.0;
+    // Fiducial-volume treatment
+    double sum_f_truth = 0.0;     // sum over truth events of Q^4 beta xpom / (2 pi alpha^2 Y+)
+    double sum_f2_truth = 0.0;    // sum of squares, for the statistical error of the MC prediction
+    double sum_Q2_truth = 0.0, sum_beta_truth = 0.0, sum_xpom_truth = 0.0;
+    double dV_fid = 0.0;          // volume of the bin inside the truth-level cuts
+    double fid_fraction = 0.0;    // dV_fid / full box volume
+    double Q2_ref = 0.0, beta_ref = 0.0, xpom_ref = 0.0;   // centroid of the fiducial region
 };
+
+// Truth-level kinematic cuts that depend only on (Q2, beta, xpom) for a given beam setup
+struct FidCuts {
+    double s = 0.0, Ee = 0.0;
+    double Q2_min = 0.0, y_min = 0.0, y_max = 1.0;
+    double Ee_min = 0.0, etaE_min = -1e9, etaE_max = 1e9;
+    double xpom_max = 1.0;
+};
+
+// True if the point lies inside the truth-level DIS selection of Steering.cpp
+// (Q2, y, scattered-electron energy and pseudorapidity, x_L). Massless kinematics:
+//   y = Q2 / (s beta xpom),  E' = Ee (1 - y) + Q2 / (4 Ee),  sin^2(theta_s/2) = Q2 / (4 Ee E'),
+//   eta_e = ln tan(theta_s/2)  (theta_s = scattering angle w.r.t. the incoming electron).
+static inline bool inTruthFiducial(double Q2, double beta, double xpom, const FidCuts& c) {
+    const double y = Q2 / (c.s * beta * xpom);
+    if (!(y > c.y_min && y < c.y_max && y < 1.0)) return false;
+    if (!(Q2 > c.Q2_min)) return false;
+    if (!(xpom < c.xpom_max)) return false;
+    if (c.Ee > 0.0) {
+        const double Eprime = c.Ee * (1.0 - y) + Q2 / (4.0 * c.Ee);
+        if (!(Eprime > c.Ee_min)) return false;
+        const double s2 = Q2 / (4.0 * c.Ee * Eprime);
+        if (s2 > 0.0 && s2 < 1.0) {
+            const double eta = 0.5 * std::log(s2 / (1.0 - s2));
+            if (eta < c.etaE_min || eta > c.etaE_max) return false;
+        }
+    }
+    return true;
+}
+
+struct FidVolume { double V = 0.0, fraction = 0.0, Q2 = 0.0, beta = 0.0, xpom = 0.0; };
+
+// Volume and centroid of the part of a (Q2, beta, xpom) box that passes inTruthFiducial,
+// by midpoint integration on an n^3 grid.
+static FidVolume fiducialVolume(double q2lo, double q2hi, double blo, double bhi,
+                                double xlo, double xhi, const FidCuts& c, int n = 64) {
+    FidVolume r;
+    const double dq = (q2hi - q2lo) / n, db = (bhi - blo) / n, dx = (xhi - xlo) / n;
+    double sq = 0.0, sb = 0.0, sx = 0.0;
+    long nin = 0;
+    for (int ib = 0; ib < n; ++ib) {
+        const double b = blo + (ib + 0.5) * db;
+        for (int ix = 0; ix < n; ++ix) {
+            const double x = xlo + (ix + 0.5) * dx;
+            for (int iq = 0; iq < n; ++iq) {
+                const double q = q2lo + (iq + 0.5) * dq;
+                if (inTruthFiducial(q, b, x, c)) { ++nin; sq += q; sb += b; sx += x; }
+            }
+        }
+    }
+    const double Vfull = (q2hi - q2lo) * (bhi - blo) * (xhi - xlo);
+    r.fraction = (double)nin / ((double)n * n * n);
+    r.V = Vfull * r.fraction;
+    if (nin > 0) { r.Q2 = sq / nin; r.beta = sb / nin; r.xpom = sx / nin; }
+    return r;
+}
 
 // Configures global ROOT styling
 static void setupStyle() {
@@ -348,6 +429,34 @@ int main(int argc, char **argv) {
   }
   std::cout << "Loaded sigma_total = " << sigma_total << " nb\n";
 
+  // --- Truth-level kinematic cuts (same YAML keys as Steering.cpp) ---
+  FidCuts fid;
+  fid.s = s;
+  fid.Ee = Ee;
+  if (cNode["Q2_min"])   fid.Q2_min   = cNode["Q2_min"].as<double>();
+  if (cNode["y_min"])    fid.y_min    = cNode["y_min"].as<double>();
+  if (cNode["y_max"])    fid.y_max    = cNode["y_max"].as<double>();
+  if (cNode["Ee_min"])   fid.Ee_min   = cNode["Ee_min"].as<double>();
+  if (cNode["etaE_min"]) fid.etaE_min = cNode["etaE_min"].as<double>();
+  if (cNode["etaE_max"]) fid.etaE_max = cNode["etaE_max"].as<double>();
+  if (cNode["xL_min"])   fid.xpom_max = 1.0 - cNode["xL_min"].as<double>();
+  double min_fid_fraction = 0.5;
+  if (root["min_fid_fraction"]) min_fid_fraction = root["min_fid_fraction"].as<double>();
+  else if (cNode["min_fid_fraction"]) min_fid_fraction = cNode["min_fid_fraction"].as<double>();
+  std::cout << "Fiducial bin volume: Q2 > " << fid.Q2_min << ", " << fid.y_min << " < y < " << fid.y_max
+            << ", E'_e > " << fid.Ee_min << ", " << fid.etaE_min << " < eta_e < " << fid.etaE_max
+            << ", xpom < " << fid.xpom_max << "; bins kept if fraction >= " << min_fid_fraction << "\n";
+
+  // Volume and centroid of each 3D bin inside the cuts
+  for (auto &b : bins_3d) {
+    FidVolume fv = fiducialVolume(b.Q2_min, b.Q2_max, b.beta_min, b.beta_max, b.xpom_min, b.xpom_max, fid);
+    b.dV_fid = fv.V;
+    b.fid_fraction = fv.fraction;
+    b.Q2_ref = fv.Q2;
+    b.beta_ref = fv.beta;
+    b.xpom_ref = fv.xpom;
+  }
+
 
 
   // --- Open ROOT file ---
@@ -449,6 +558,13 @@ int main(int argc, char **argv) {
                                       nXpom,    xpom_edges.data());
   h_sum_y_truth_fine->Sumw2();
 
+  // Sum of the per-event kinematic factor Q^4 beta xpom / (2 pi alpha^2 Y+) in fine Q2 bins
+  TH3D *h_sum_f_truth_fine = new TH3D("h_sum_f_truth_fine", "",
+                                      nQ2_fine, q2_edges_fine.data(),
+                                      nBeta,    beta_edges.data(),
+                                      nXpom,    xpom_edges.data());
+  h_sum_f_truth_fine->Sumw2();
+
   // --- Event loop ---
   Long64_t nMC_total = 0, nData_total = 0;
   const Long64_t nEntries = tr->GetEntries();
@@ -512,6 +628,15 @@ int main(int argc, char **argv) {
         h_truth_fine->Fill(Q2_gen, beta_truth, xpom_truth);
         h_sum_y_truth_fine->Fill(Q2_gen, beta_truth, xpom_truth, y_gen);
 
+        // Per-event kinematic factor (truth kinematics)
+        double f_evt = 0.0;
+        if (good(y_gen) && y_gen > 0.0f && y_gen < 1.0f) {
+          const double Yp_evt = 1.0 + (1.0 - (double)y_gen) * (1.0 - (double)y_gen);
+          f_evt = (double)Q2_gen * (double)Q2_gen * (double)beta_truth * (double)xpom_truth /
+                  (2.0 * M_PI * ALPHA * ALPHA * Yp_evt);
+        }
+        h_sum_f_truth_fine->Fill(Q2_gen, beta_truth, xpom_truth, f_evt);
+
         if (passReco) {
           h_pass_MC->Fill(Q2_gen, beta_truth, xpom_truth);
         }
@@ -524,6 +649,11 @@ int main(int argc, char **argv) {
             if (Q2_gen >= b.Q2_min && Q2_gen < b.Q2_max) {
               bins_3d[k].nTruth += 1.0;
               bins_3d[k].sum_y_truth += y_gen;
+              bins_3d[k].sum_f_truth += f_evt;
+              bins_3d[k].sum_f2_truth += f_evt * f_evt;
+              bins_3d[k].sum_Q2_truth += Q2_gen;
+              bins_3d[k].sum_beta_truth += beta_truth;
+              bins_3d[k].sum_xpom_truth += xpom_truth;
               if (passReco) {
                 bins_3d[k].nPass_MC += 1.0;
               }
@@ -624,6 +754,9 @@ int main(int argc, char **argv) {
     varZ_dec = std::max(varZ_dec, getDecimalPlaces(e));
   }
 
+  // Cache of fiducial volumes of the fine (Q2_fine, beta, xpom) cells: (volume, fraction)
+  std::map<std::tuple<int, int, int>, std::pair<double, double>> fine_fid_cache;
+
   for (std::string mode : {"target", "data"}) {
     double L_proj = (mode == "target") ? L_target : L_data;
     std::string mode_outdir_q2 = outdir + "/Q2/" + mode;
@@ -679,6 +812,9 @@ int main(int argc, char **argv) {
       double factor_MC;
       double xpom_sigma_r_MC;
       double xpom_sigma_r_err_MC;
+      double Q2_ref, beta_ref, xpom_ref;
+      double fid_fraction, dV_fid;
+      double Q2_mean_truth, beta_mean_truth, xpom_mean_truth;
     };
 
     std::vector<RenormTableEntry> renorm_table;
@@ -690,13 +826,16 @@ int main(int argc, char **argv) {
       double dQ2    = b.Q2_max - b.Q2_min;
       double dbeta  = b.beta_max - b.beta_min;
       double dxpom  = b.xpom_max - b.xpom_min;
-      double dV     = dQ2 * dbeta * dxpom;
+      // Volume of the bin inside the truth-level cuts (not the full box dQ2*dbeta*dxpom)
+      (void)dQ2; (void)dbeta; (void)dxpom;
+      double dV     = b.dV_fid;
       double Q2_val = 0.5 * (b.Q2_min + b.Q2_max);
       double beta_val = 0.5 * (b.beta_min + b.beta_max);
       double xpom_val = 0.5 * (b.xpom_min + b.xpom_max);
 
       static constexpr double MIN_STATS = 20.0;
-      if (b.nData <= MIN_STATS || b.nReco_MC <= 0.0 || b.nTruth <= 0.0) {
+      if (b.nData <= MIN_STATS || b.nReco_MC <= 0.0 || b.nTruth <= 0.0 ||
+          dV <= 0.0 || b.fid_fraction < min_fid_fraction || b.sum_f_truth <= 0.0) {
         b.xpom_sigma_r = 0.0;
         b.xpom_sigma_r_err = 0.0;
         continue;
@@ -725,11 +864,11 @@ int main(int argc, char **argv) {
         continue;
       }
 
-      double Q4     = Q2_val * Q2_val;
-      double Y_plus = 1.0 + std::pow(1.0 - avg_y, 2);
-      double factor = Q4 * beta_val / (2.0 * M_PI * ALPHA * ALPHA * Y_plus);
-      factor *= NB_TO_GEV_M2;
-      factor *= xpom_val;
+      // Kinematic factor averaged event by event over the truth sample of this bin
+      // (replaces Q4*beta*xpom/(2 pi alpha^2 Y+) evaluated at the arithmetic bin centre).
+      // The same factor is used for data and MC, as part of the MC-based correction.
+      double Y_plus = 1.0 + std::pow(1.0 - avg_y, 2);   // kept for the output table only
+      double factor = (b.sum_f_truth / b.nTruth) * NB_TO_GEV_M2;
 
       double N_proj    = b.nData * (L_proj / L_data);
       double cs        = (b.nData * corr) / (L_data * dV);
@@ -751,10 +890,11 @@ int main(int argc, char **argv) {
 
       double avg_y_MC = (b.nTruth > 0.0) ? b.sum_y_truth / b.nTruth : avg_y;
       if (!std::isfinite(avg_y_MC) || avg_y_MC <= 0.0 || avg_y_MC >= 1.0) avg_y_MC = avg_y;
-      double Y_plus_MC = 1.0 + std::pow(1.0 - avg_y_MC, 2);
-      double factor_MC  = Q4 * beta_val / (2.0 * M_PI * ALPHA * ALPHA * Y_plus_MC) * NB_TO_GEV_M2 * xpom_val;
+      double Y_plus_MC = 1.0 + std::pow(1.0 - avg_y_MC, 2);   // kept for the output table only
+      double factor_MC  = factor;
       double cs_MC      = (b.nTruth / L_MC) / dV;
-      double err_MC     = (std::sqrt(b.nTruth) / L_MC) / dV;
+      // Statistical error of the weighted sum: sqrt(sum f^2), expressed so that err_MC * factor_MC is the error
+      double err_MC     = (std::sqrt(b.sum_f2_truth) / b.sum_f_truth) * cs_MC;
       b.avg_y_MC = avg_y_MC;
       b.Y_plus_MC = Y_plus_MC;
       b.factor_MC = factor_MC;
@@ -824,6 +964,14 @@ int main(int argc, char **argv) {
       rentry.factor_MC = factor_MC;
       rentry.xpom_sigma_r_MC = cs_MC * factor_MC;
       rentry.xpom_sigma_r_err_MC = err_MC * factor_MC;
+      rentry.Q2_ref = b.Q2_ref;
+      rentry.beta_ref = b.beta_ref;
+      rentry.xpom_ref = b.xpom_ref;
+      rentry.fid_fraction = b.fid_fraction;
+      rentry.dV_fid = b.dV_fid;
+      rentry.Q2_mean_truth = b.sum_Q2_truth / b.nTruth;
+      rentry.beta_mean_truth = b.sum_beta_truth / b.nTruth;
+      rentry.xpom_mean_truth = b.sum_xpom_truth / b.nTruth;
       renorm_table.push_back(rentry);
     }
 
@@ -832,7 +980,7 @@ int main(int argc, char **argv) {
     std::string table_csv_path = outdir + "/renormalization_table.csv";
     std::ofstream f_csv(table_csv_path);
     if (f_csv.is_open()) {
-      f_csv << "bin_id;ix;iy;iz;Q2_min;Q2_max;Q2_center;beta_min;beta_max;beta_center;xpom_min;xpom_max;xpom_center;y_data;Y_plus_data;factor_data;N_data;N_MC_reco;N_MC_truth;N_MC_same;acc_corr;xpom_sigma_r_data;xpom_sigma_r_err_data;xpom_sigma_r_err_stat_data;xpom_sigma_r_err_lumi_norm_data;xpom_sigma_r_err_elec_purity_p2p_data;xpom_sigma_r_err_elec_purity_norm_data;xpom_sigma_r_err_bin_cent_norm_data;xpom_sigma_r_err_rad_corr_p2p_data;xpom_sigma_r_err_acc_p2p_data;xpom_sigma_r_err_acc_norm_data;xpom_sigma_r_err_low_y_p2p_data;xpom_sigma_r_err_uncorr_tot_data;xpom_sigma_r_err_norm_tot_data;xpom_sigma_r_err_syst_tot_data;y_MC;Y_plus_MC;factor_MC;xpom_sigma_r_MC;xpom_sigma_r_err_MC\n";
+      f_csv << "bin_id;ix;iy;iz;Q2_min;Q2_max;Q2_center;beta_min;beta_max;beta_center;xpom_min;xpom_max;xpom_center;y_data;Y_plus_data;factor_data;N_data;N_MC_reco;N_MC_truth;N_MC_same;acc_corr;xpom_sigma_r_data;xpom_sigma_r_err_data;xpom_sigma_r_err_stat_data;xpom_sigma_r_err_lumi_norm_data;xpom_sigma_r_err_elec_purity_p2p_data;xpom_sigma_r_err_elec_purity_norm_data;xpom_sigma_r_err_bin_cent_norm_data;xpom_sigma_r_err_rad_corr_p2p_data;xpom_sigma_r_err_acc_p2p_data;xpom_sigma_r_err_acc_norm_data;xpom_sigma_r_err_low_y_p2p_data;xpom_sigma_r_err_uncorr_tot_data;xpom_sigma_r_err_norm_tot_data;xpom_sigma_r_err_syst_tot_data;y_MC;Y_plus_MC;factor_MC;xpom_sigma_r_MC;xpom_sigma_r_err_MC;Q2_ref;beta_ref;xpom_ref;fid_fraction;dV_fid;Q2_mean_truth;beta_mean_truth;xpom_mean_truth\n";
       for (const auto &re : renorm_table) {
         f_csv << re.bin_id << ";"
               << re.ix << ";" << re.iy << ";" << re.iz << ";"
@@ -857,7 +1005,10 @@ int main(int argc, char **argv) {
               << re.xpom_sigma_r_err_norm_tot_data << ";"
               << re.xpom_sigma_r_err_syst_tot_data << ";"
               << re.y_MC << ";" << re.Y_plus_MC << ";" << re.factor_MC << ";"
-              << re.xpom_sigma_r_MC << ";" << re.xpom_sigma_r_err_MC << "\n";
+              << re.xpom_sigma_r_MC << ";" << re.xpom_sigma_r_err_MC << ";"
+              << re.Q2_ref << ";" << re.beta_ref << ";" << re.xpom_ref << ";"
+              << re.fid_fraction << ";" << re.dV_fid << ";"
+              << re.Q2_mean_truth << ";" << re.beta_mean_truth << ";" << re.xpom_mean_truth << "\n";
       }
       f_csv.close();
     }
@@ -880,7 +1031,8 @@ int main(int argc, char **argv) {
       for (int iz = 1; iz <= h_sigma_MC_fine->GetNbinsZ(); ++iz) {
         double dxpom = h_sigma_MC_fine->GetZaxis()->GetBinWidth(iz);
         double xpom_val = h_sigma_MC_fine->GetZaxis()->GetBinCenter(iz);
-        double dV = dQ2 * dbeta * dxpom;
+        (void)dQ2; (void)dbeta; (void)dxpom;
+        double dV = 0.0;   // fiducial volume of the fine cell, computed below for active cells
 
         if (ix_coarse < 0 || !active_3d[ix_coarse][iy - 1][iz - 1]) {
           h_sigma_MC_fine->SetBinContent(ix, iy, iz, 0.0);
@@ -895,6 +1047,27 @@ int main(int argc, char **argv) {
           continue;
         }
 
+        // Fiducial volume of this fine cell; cells mostly outside the cuts are not drawn
+        {
+          auto key = std::make_tuple(ix, iy, iz);
+          auto it = fine_fid_cache.find(key);
+          if (it == fine_fid_cache.end()) {
+            FidVolume fv = fiducialVolume(h_sigma_MC_fine->GetXaxis()->GetBinLowEdge(ix),
+                                          h_sigma_MC_fine->GetXaxis()->GetBinUpEdge(ix),
+                                          h_sigma_MC_fine->GetYaxis()->GetBinLowEdge(iy),
+                                          h_sigma_MC_fine->GetYaxis()->GetBinUpEdge(iy),
+                                          h_sigma_MC_fine->GetZaxis()->GetBinLowEdge(iz),
+                                          h_sigma_MC_fine->GetZaxis()->GetBinUpEdge(iz), fid, 24);
+            it = fine_fid_cache.emplace(key, std::make_pair(fv.V, fv.fraction)).first;
+          }
+          dV = it->second.first;
+          if (dV <= 0.0 || it->second.second < min_fid_fraction) {
+            h_sigma_MC_fine->SetBinContent(ix, iy, iz, 0.0);
+            h_sigma_MC_fine->SetBinError(ix, iy, iz, 0.0);
+            continue;
+          }
+        }
+
         double sum_y_MC = h_sum_y_truth_fine->GetBinContent(ix, iy, iz);
         double avg_y_MC = sum_y_MC / nTruth;
         if (!std::isfinite(avg_y_MC) || avg_y_MC <= 0.0 || avg_y_MC >= 1.0) {
@@ -906,11 +1079,14 @@ int main(int argc, char **argv) {
           continue;
         }
 
-        double Q4 = Q2_val * Q2_val;
-        double Y_plus_MC = 1.0 + std::pow(1.0 - avg_y_MC, 2);
-        double factor_MC = Q4 * beta_val / (2.0 * M_PI * ALPHA * ALPHA * Y_plus_MC);
-        factor_MC *= NB_TO_GEV_M2;
-        factor_MC *= xpom_val;
+        // Event-averaged kinematic factor of this fine cell
+        double sum_f_MC = h_sum_f_truth_fine->GetBinContent(ix, iy, iz);
+        if (sum_f_MC <= 0.0) {
+          h_sigma_MC_fine->SetBinContent(ix, iy, iz, 0.0);
+          h_sigma_MC_fine->SetBinError(ix, iy, iz, 0.0);
+          continue;
+        }
+        double factor_MC = (sum_f_MC / nTruth) * NB_TO_GEV_M2;
 
         double cs_MC = (nTruth / L_MC) / dV;
         double reduced_cs_MC = cs_MC * factor_MC;
@@ -1115,7 +1291,7 @@ int main(int argc, char **argv) {
       for (int k : active_k) {
         double val = bins_3d[k].xpom_sigma_r * scale;
         double err = bins_3d[k].xpom_sigma_r_err * scale;
-        double x_c = 0.5 * (bins_3d[k].Q2_min + bins_3d[k].Q2_max);
+        double x_c = (bins_3d[k].Q2_ref > 0.0) ? bins_3d[k].Q2_ref : 0.5 * (bins_3d[k].Q2_min + bins_3d[k].Q2_max);
         if (val + err > max_y_found) max_y_found = val + err;
         if (val - err > 0.0 && val - err < min_y_found) min_y_found = val - err;
         else if (val * 0.2 < min_y_found) min_y_found = val * 0.2;
@@ -1273,7 +1449,19 @@ int main(int argc, char **argv) {
         pMC = ProjectTH3(h_sigma_MC, Form("proj_mc_fine_%s_%d_%s_%d", varZ.name.c_str(), iz, varY.name.c_str(), iy), varX, varY, iy, varZ, iz);
       }
       pMC->SetTitle("");
-      pMC->Smooth(500);
+      // Smooth only across the populated Q2 range: cells outside the fiducial region are
+      // empty, and smoothing over them would pull the ends of the band down.
+      {
+        int b_first = -1, b_last = -1;
+        for (int b = 1; b <= pMC->GetNbinsX(); ++b) {
+          if (pMC->GetBinContent(b) > 0.0) { if (b_first < 0) b_first = b; b_last = b; }
+        }
+        if (b_first > 0 && b_last - b_first >= 3) {
+          pMC->GetXaxis()->SetRange(b_first, b_last);
+          pMC->Smooth(500, "R");
+          pMC->GetXaxis()->SetRange(0, 0);
+        }
+      }
       pMC->Scale(scale);
       pMC->GetXaxis()->SetRangeUser(xmin_val, xmax_val);
 
@@ -1308,7 +1496,7 @@ int main(int argc, char **argv) {
       int np_d = 0;
       for (int k : active_k) {
         if (bins_3d[k].xpom_sigma_r > 0.0) {
-          double px = 0.5 * (bins_3d[k].Q2_min + bins_3d[k].Q2_max);
+          double px = (bins_3d[k].Q2_ref > 0.0) ? bins_3d[k].Q2_ref : 0.5 * (bins_3d[k].Q2_min + bins_3d[k].Q2_max);
           double py = bins_3d[k].xpom_sigma_r * scale;
           double perr_tot = bins_3d[k].xpom_sigma_r_err * scale;
           double perr_stat = bins_3d[k].xpom_sigma_r_err_stat * scale;
@@ -1549,7 +1737,7 @@ int main(int argc, char **argv) {
       if (iz - 1 < (int)slice_bin_indices.size() && iy - 1 < (int)slice_bin_indices[iz - 1].size()) {
         for (int k : slice_bin_indices[iz - 1][iy - 1]) {
           if (bins_3d[k].xpom_sigma_r > 0.0 && bins_3d[k].xpom_sigma_r_MC > 0.0) {
-            double px = 0.5 * (bins_3d[k].Q2_min + bins_3d[k].Q2_max);
+            double px = (bins_3d[k].Q2_ref > 0.0) ? bins_3d[k].Q2_ref : 0.5 * (bins_3d[k].Q2_min + bins_3d[k].Q2_max);
             double r_val = bins_3d[k].xpom_sigma_r / bins_3d[k].xpom_sigma_r_MC;
             double r_tot = bins_3d[k].xpom_sigma_r_err / bins_3d[k].xpom_sigma_r_MC;
             gr_data_tot_r->SetPoint(np_d, px, r_val);
@@ -2716,7 +2904,7 @@ int main(int argc, char **argv) {
   delete h_sum_y_truth; delete h_sum_y_data;
   delete h_sigma_Final; delete h_sigma_Final_stat; delete h_sigma_MC;
   delete h_Acceptance; delete h_Yield_Data;
-  delete h_truth_fine; delete h_sum_y_truth_fine; delete h_sigma_MC_fine;
+  delete h_truth_fine; delete h_sum_y_truth_fine; delete h_sum_f_truth_fine; delete h_sigma_MC_fine;
   fIn->Close();
 
   std::cout << "DiffractiveReducedCrossSection analysis complete. Plots saved in: " << outdir << "/\n";
